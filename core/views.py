@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect
+from django.urls import reverse
 
 from item.models import Category, Item
 
@@ -7,10 +8,12 @@ from .forms import SignupForm
 def index(request):
     items = Item.objects.filter(is_sold=False)[0:6]
     categories = Category.objects.all()
+    create_url = reverse('item:new')
 
     return render(request, 'core/index.html', {
         'categories': categories,
         'items': items,
+        'create_url': create_url,
     })
 
 def contact(request):

@@ -1,35 +1,37 @@
-{% extends 'core/base.html' %}
-
-{% block title %}Log in{% endblock %}
+{% extends "core/base.html" %}
+{% block title %}Sign in - Puddle{% endblock %}
 
 {% block content %}
-<div class="w-1/2 my-6 mx-auto p-6 bg-gray-100 rounded-xl">
-    <h1 class="mb-6 text-3xl">Log in</h1>
-
-    <form method="post" action=".">
-        {% csrf_token %}
-
-        <div class="mb-3">
-            <label class="inline-block mb-2">Username</label><br>
-            {{ form.username }}
-        </div>
-
-        <div class="mb-3">
-            <label class="inline-block mb-2">Password</label><br>
-            {{ form.password }}
-        </div>
-
-        {% if form.errors or form.non_field_errors %}
-            <div class="mb-3 p-6 bg-red-100 rounded-xl">
-                {% for field in form %}
-                    {{ field.errors }}
-                {% endfor %}
-
-                {{ form.non_field_errors }}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card">
+      <div class="card-body p-4">
+        <h3 class="card-title mb-4 fw-bold">Welcome back!</h3>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}
+                <div class="form-text text-danger small mt-1">
+                  {{ field.errors|striptags }}
+                </div>
+              {% endif %}
+              {% if field.help_text %}
+                <div class="form-text text-muted small mt-1">
+                  {{ field.help_text }}
+                </div>
+              {% endif %}
             </div>
-        {% endif %}
-
-        <button class="py-4 px-8 text-lg bg-teal-500 hover:bg-teal-700 rounded-xl text-white">Submit</button>
-    </form>
+          {% endfor %}
+          <div class="d-grid gap-2">
+            <button class="btn btn-primary py-2">Sign in</button>
+            <a href="{% url 'core:signup' %}" class="btn btn-outline-primary">Create an account</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}

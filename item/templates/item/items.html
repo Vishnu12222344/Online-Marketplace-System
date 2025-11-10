@@ -1,53 +1,45 @@
-{% extends 'core/base.html' %}
-
-{% block title %}Items{% endblock %}
+{% extends "core/base.html" %}
+{% block title %}Items - Puddle{% endblock %}
 
 {% block content %}
-    <div class="pb-6 grid grid-cols-4 gap-4 bg-gray-100">
-        <div class="col-span-1">
-            <form method="get" action="{% url 'item:items' %}">
-                <input name="query" class="w-full py-4 px-6 border rounded-xl" type="text" value="{{ query }}" placeholder="Find a bike, a chair or car...">
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Items</h2>
+  <a class="btn btn-sm btn-primary" href="{% url 'item:new' %}">+ New Item</a>
+</div>
 
-                <button class="mt-2 py-4 px-8 text-lg bg-teal-500 text-white rounded-xl">Search</button>
-            </form>
-
-            <hr class="my-6">
-
-            <p class="font-semibold">Categories</p>
-
-            <ul>
-                {% for category in categories %}
-                    <li class="py-2 px-2 rounded-xl{% if category.id == category_id %} bg-gray-200{% endif %}">
-                        <a href="{% url 'item:items' %}?query={{ query }}&category={{ category.id }}">{{ category.name }}</a>
-                    </li>
-                {% endfor %}
-            </ul>
-
-            <hr class="my-6">
-
-            <p class="font-semibold">Clear filters</p>
-
-            <ul>
-                <li><a href="{% url 'item:items' %}" class="mt-2 py-4 px-8 inline-block bg-yellow-500 text-lg rounded-xl text-white">Clear</a>
-        </div>
-
-        <div class="col-span-3">
-            <div class="grid grid-cols-3 gap-3">
-                {% for item in items %}
-                    <div>
-                        <a href="{% url 'item:detail' item.id %}">
-                            <div>
-                                <img src="{{ item.image.url }}" class="rounded-t-xl">
-                            </div>
-    
-                            <div class="p-6 bg-white rounded-b-xl">
-                                <h2 class="text-2xl">{{ item.name }}</h2>
-                                <p class="text-gray-500">Price: {{ item.price }}</p>
-                            </div>
-                        </a>
-                    </div>
-                {% endfor %}
+{% if items %}
+  <div class="row g-3">
+    {% for item in items %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          {% if item.image %}
+            <img src="{{ item.image.url }}" class="card-img-top object-fit-cover" alt="{{ item.name }}">
+          {% else %}
+            <div class="placeholder-img bg-light d-flex align-items-center justify-content-center">
+              <span class="text-muted">No image</span>
             </div>
+          {% endif %}
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">{{ item.name }}</h5>
+            <p class="card-text text-muted mb-2 small">{{ item.category }}</p>
+            <p class="card-text mb-3 text-truncate">{{ item.description|default_if_none:"" }}</p>
+            {% if item.price %}
+              <div class="mb-2"><span class="badge bg-primary">{{ item.price }}</span></div>
+            {% endif %}
+            <div class="mt-auto d-flex justify-content-between align-items-center">
+              <a class="btn btn-outline-primary btn-sm" href="{% url 'item:detail' item.pk %}">View</a>
+              <small class="text-muted">{{ item.created|date:"M d, Y" }}</small>
+            </div>
+          </div>
         </div>
-    </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <nav class="mt-4" aria-label="Pagination">
+    {% block pagination %}{% endblock %}
+  </nav>
+{% else %}
+  <div class="alert alert-info">No items yet. <a href="{% url 'item:new' %}">Create one</a>.</div>
+{% endif %}
 {% endblock %}

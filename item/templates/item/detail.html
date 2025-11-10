@@ -1,56 +1,38 @@
-{% extends 'core/base.html' %}
-
-{% block title %}{{ item.name }}{% endblock %}
+{% extends "core/base.html" %}
+{% block title %}{{ item.name }} - Puddle{% endblock %}
 
 {% block content %}
-<div class="grid grid-cols-5 gap-6">
-    <div class="col-span-3">
-        <img src="{{ item.image.url }}" class="rounded-xl">
+<div class="row">
+  <div class="col-md-8">
+    <div class="card mb-3">
+      {% if item.image %}
+        <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}">
+      {% endif %}
+      <div class="card-body">
+  <h3 class="card-title">{{ item.name }}</h3>
+        <p class="text-muted small mb-2">{{ item.category }} • {{ item.created|date:"M d, Y" }}</p>
+        <p class="card-text">{{ item.description|linebreaks }}</p>
+      </div>
     </div>
-
-    <div class="col-span-2 p-6 bg-gray-100 rounded-xl">
-        <h1 class="mb-6 text-3xl">{{ item.name }}</h1>
-        <p class="text-gray-500"><strong>Price: </strong>{{ item.price }}</p>
-        <p class="text-gray-500"><strong>Seller: </strong>{{ item.created_by.username }}</p>
-    
-        {% if item.description %}
-            <p class="text-gray-700">
-                <strong class="text-gray-500">Description:</strong><br>
-                {{ item.description }}
-            </p>
-        {% endif %}
-
-        {% if request.user == item.created_by %}
-            <div class="mt-6 p-6 bg-white rounded-xl">
-                <p>This is your item!</p>
-
-                <a href="{% url 'item:edit' item.id %}" class="inline-block mt-6 px-6 py-3 text-lg font-semibold bg-teal-500 text-white rounded-xl">Edit</a>
-                <a href="{% url 'item:delete' item.id %}" class="inline-block mt-6 px-6 py-3 text-lg font-semibold bg-red-500 text-white rounded-xl">Delete</a>
-            </div>
-        {% else %}  
-            <a href="{% url 'conversation:new' item.id %}" class="inline-block mt-6 px-6 py-3 text-lg font-semibold bg-teal-500 text-white rounded-xl hover:bg-teal-700">Contact seller</a>
-        {% endif %}
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">Details</h6>
+        <ul class="list-unstyled mb-0">
+          <li><strong>Owner:</strong> {{ item.owner }}</li>
+          {% if item.price %}
+            <li><strong>Price:</strong> {{ item.price }}</li>
+          {% endif %}
+        </ul>
+        <div class="mt-3">
+          <a class="btn btn-primary w-100 mb-2" href="{% url 'conversation:new' item.pk %}">Contact Owner</a>
+          {% if user == item.owner %}
+            <a class="btn btn-outline-secondary w-100" href="{% url 'item:update' item.pk %}">Edit</a>
+          {% endif %}
+        </div>
+      </div>
     </div>
-</div>
-
-<div class="mt-6 px-6 py-12 bg-gray-100 rounded-xl">
-    <h2 class="mb-12 text-2xl text-center">Related items</h2>
-
-    <div class="grid grid-cols-3 gap-3">
-        {% for item in related_items %}
-            <div>
-                <a href="{% url 'item:detail' item.id %}">
-                    <div>
-                        <img src="{{ item.image.url }}" class="rounded-t-xl">
-                    </div>
-
-                    <div class="p-6 bg-white rounded-b-xl">
-                        <h2 class="text-2xl">{{ item.name }}</h2>
-                        <p class="text-gray-500">Price: {{ item.price }}</p>
-                    </div>
-                </a>
-            </div>
-        {% endfor %}
-    </div>
+  </div>
 </div>
 {% endblock %}

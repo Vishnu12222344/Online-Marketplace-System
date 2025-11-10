@@ -1,45 +1,39 @@
-{% extends 'core/base.html' %}
-
-{% block title %}Sign up{% endblock %}
+{% extends "core/base.html" %}
+{% block title %}Sign up - Puddle{% endblock %}
 
 {% block content %}
-<div class="w-1/2 my-6 mx-auto p-6 bg-gray-100 rounded-xl">
-    <h1 class="mb-6 text-3xl">Sign up</h1>
-
-    <form method="post" action=".">
-        {% csrf_token %}
-
-        <div class="mb-3">
-            <label class="inline-block mb-2">Username</label><br>
-            {{ form.username }}
-        </div>
-
-        <div class="mb-3">
-            <label class="inline-block mb-2">Email</label><br>
-            {{ form.email }}
-        </div>
-
-        <div class="mb-3">
-            <label class="inline-block mb-2">Password</label><br>
-            {{ form.password1 }}
-        </div>
-
-        <div class="mb-3">
-            <label class="inline-block mb-2">Repeat password</label><br>
-            {{ form.password2 }}
-        </div>
-
-        {% if form.errors or form.non_field_errors %}
-            <div class="mb-3 p-6 bg-red-100 rounded-xl">
-                {% for field in form %}
-                    {{ field.errors }}
-                {% endfor %}
-
-                {{ form.non_field_errors }}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card">
+      <div class="card-body p-4">
+        <h3 class="card-title mb-4 fw-bold">Create your account</h3>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}
+                <div class="form-text text-muted small mt-1">
+                  {{ field.help_text }}
+                </div>
+              {% endif %}
+              {% if field.errors %}
+                <div class="form-text text-danger small mt-1">
+                  {{ field.errors|striptags }}
+                </div>
+              {% endif %}
             </div>
-        {% endif %}
-
-        <button class="py-4 px-8 text-lg bg-teal-500 hover:bg-teal-700 rounded-xl text-white">Submit</button>
-    </form>
+          {% endfor %}
+          <div class="d-grid gap-2">
+            <button class="btn btn-primary py-2">Create Account</button>
+            <div class="text-center mt-2">
+              <small class="text-muted">Already have an account? <a href="{% url 'core:login' %}" class="text-decoration-none">Sign in</a></small>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}

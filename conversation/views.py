@@ -32,7 +32,7 @@ def new_conversation(request, item_pk):
             conversation_message.created_by = request.user
             conversation_message.save()
 
-            return redirect('item:detail', pk=item_pk)
+            return redirect('conversation:detail', pk=conversation.id)
     else:
         form = ConversationMessageForm()
     
@@ -43,6 +43,27 @@ def new_conversation(request, item_pk):
 @login_required
 def inbox(request):
     conversations = Conversation.objects.filter(members__in=[request.user.id])
+
+    # Enrich conversations with display-friendly attributes for templates
+    for c in conversations:
+        # other members (exclude current user)
+        others = c.members.exclude(id=request.user.id)
+        if others.exists():
+            c.other_names = ", ".join([o.get_full_name() or o.username for o in others])
+        else:
+            # Fallback to item owner or item name
+            c.other_names = c.item.created_by.get_full_name() or c.item.created_by.username if hasattr(c.item, 'created_by') else c.item.name
+
+        # last message snippet
+        last_msg = c.messages.order_by('-created_at').first()
+        if last_msg:
+            snippet = last_msg.content
+            c.last_message_snippet = (snippet[:120] + '...') if len(snippet) > 120 else snippet
+        else:
+            c.last_message_snippet = 'No messages yet.'
+
+        # expose an updated timestamp for template formatting
+        c.updated = c.modified_at
 
     return render(request, 'conversation/inbox.html', {
         'conversations': conversations

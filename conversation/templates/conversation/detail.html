@@ -1,26 +1,55 @@
-{% extends 'core/base.html' %}
-
-{% block title %}Conversation{% endblock %}
+{% extends "core/base.html" %}
+{% block title %}Conversation - Puddle{% endblock %}
 
 {% block content %}
-<h1 class="mb-6 text-3xl">Conversation</h1>
-
-<div class="space-y-6">
-    {% for message in conversation.messages.all %}
-        <div class="p-6 flex {% if message.created_by == request.user %}bg-blue-100{% else %}bg-gray-100{% endif %} rounded-xl">
-            <div>
-                <p class="mb-4"><strong>{{ message.created_by.username }}</strong> @ {{ message.created_at }}</p>
-                <p>{{ message.content }}</p>
-            </div>
-        </div>
-    {% endfor %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="mb-1 fw-bold">{{ conversation.item.name }}</h4>
+    <div class="text-secondary">
+      <small>Participants: {% for m in conversation.members.all %}{% if not forloop.first %}, {% endif %}{{ m.get_full_name|default:m.username }}{% endfor %}</small>
+    </div>
+  </div>
+  <div>
+    <a class="btn btn-outline-primary" href="{% url 'item:detail' conversation.item.pk %}">View item</a>
+  </div>
 </div>
 
-<form method="post" action="." class="mt-6">
-    {% csrf_token %}
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="messages-list d-flex flex-column gap-3">
+      {% for message in conversation.messages.all %}
+        {% if message.created_by.id == user.id %}
+          <div class="d-flex justify-content-end">
+            <div class="chat-bubble chat-bubble-right">
+              {{ message.content|linebreaks }}
+              <div class="chat-meta text-white">
+                You • {{ message.created_at|date:"M d, Y H:i" }}
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <div class="d-flex justify-content-start">
+            <div class="chat-bubble chat-bubble-left">
+              {{ message.content|linebreaks }}
+              <div class="chat-meta">
+                {{ message.created_by.get_full_name|default:message.created_by.username }} • {{ message.created_at|date:"M d, Y H:i" }}
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
 
-    {{ form.as_p }}
-
-    <button class="py-4 px-8 text-lg bg-teal-500 hover:bg-teal-700 rounded-xl text-white">Send</button>
-</form>
+    <form method="post" class="mt-4">
+      {% csrf_token %}
+      <div class="mb-3">
+        {{ form.content }}
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary px-4">Send Message</button>
+        <a class="btn btn-outline-primary" href="{% url 'conversation:inbox' %}">Back to Inbox</a>
+      </div>
+    </form>
+  </div>
+</div>
 {% endblock %}
