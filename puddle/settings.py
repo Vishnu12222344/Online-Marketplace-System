@@ -134,3 +134,12 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # https://docs.djangoproject.com/en/4.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# at bottom of puddle/urls.py (only for DEBUG)
+from django.conf import settings
+from django.conf.urls.static import static
+
+urlpatterns = [ ... ] 
+
+if settings.DEBUG:
+    urlpatterns += static(settings.STATIC_URL, document_root=BASE_DIR / 'static')
